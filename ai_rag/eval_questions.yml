@@ -1,0 +1,48 @@
+# Labelled retrieval test set.
+# Each question has exactly one correct source (file + page). `anchor` is a phrase that
+# must appear on that page; tests use it to prove the labels are right.
+# style: keyword    = uses the document's own words
+#        paraphrase = asks the same thing in different words (where keyword search struggles)
+
+questions:
+  - {id: k01, style: keyword, file: IPS_HH000012_2026.pdf, page: 1, anchor: "55 percent equities",
+     question: "What is the target asset mix for household HH000012?"}
+  - {id: k02, style: keyword, file: Fund_Facts_WM_Canadian_Dividend_Fund.pdf, page: 1, anchor: "0.85 percent",
+     question: "What MER does the Canadian Dividend Fund charge?"}
+  - {id: k03, style: keyword, file: Suitability_KYC_Policy_2026.pdf, page: 1, anchor: "every 36 months",
+     question: "How often must KYC information be refreshed?"}
+  - {id: k04, style: keyword, file: Fee_Schedule_2026.pdf, page: 1, anchor: "0.65 percent",
+     question: "What is the advisory fee on assets above 5 million dollars?"}
+  - {id: k05, style: keyword, file: Complaint_Handling_Procedure_2026.pdf, page: 1, anchor: "within 5 business days",
+     question: "When must a complaint be acknowledged?"}
+  - {id: k06, style: keyword, file: Quarterly_Commentary_Q2_2026.pdf, page: 1, anchor: "2.50 percent",
+     question: "What did the Bank of Canada do to its overnight rate in Q2 2026?"}
+  - {id: k07, style: keyword, file: IPS_HH000012_2026.pdf, page: 2, anchor: "5 percentage points",
+     question: "When is the Tremblay portfolio rebalanced?"}
+  - {id: k08, style: keyword, file: Fee_Schedule_2026.pdf, page: 2, anchor: "transfer-out fee of 150",
+     question: "What is the transfer-out fee per account?"}
+  - {id: k09, style: keyword, file: Quarterly_Commentary_Q3_2026.pdf, page: 2, anchor: "Global Infrastructure Fund",
+     question: "What change was made to the Balanced model in Q3 2026?"}
+  - {id: k10, style: keyword, file: Fund_Facts_WM_Canadian_Dividend_Fund.pdf, page: 2, anchor: "7.1 percent",
+     question: "What is the five-year annualized return of the Canadian Dividend Fund?"}
+
+  - {id: p01, style: paraphrase, file: IPS_HH000027_2026.pdf, page: 1, anchor: "cottage",
+     question: "Which family needs cash for a vacation property next year?"}
+  - {id: p02, style: paraphrase, file: IPS_HH000045_2026.pdf, page: 2, anchor: "under 10 percent",
+     question: "How is the Chen family reducing its reliance on one company's shares?"}
+  - {id: p03, style: paraphrase, file: Suitability_KYC_Policy_2026.pdf, page: 1, anchor: "not permitted",
+     question: "Can a cautious investor borrow money to invest?"}
+  - {id: p04, style: paraphrase, file: Complaint_Handling_Procedure_2026.pdf, page: 2, anchor: "OBSI",
+     question: "When can an unhappy client go to an outside ombudsman?"}
+  - {id: p05, style: paraphrase, file: Fee_Schedule_2026.pdf, page: 1, anchor: "Household linking",
+     question: "Do related accounts get combined to lower what the client pays for advice?"}
+  - {id: p06, style: paraphrase, file: Quarterly_Commentary_Q2_2026.pdf, page: 2, anchor: "hedge",
+     question: "How much of the American stock exposure is protected against exchange-rate swings?"}
+  - {id: p07, style: paraphrase, file: IPS_HH000045_2026.pdf, page: 1, anchor: "15th of each",
+     question: "On what day do the Chens receive their retirement income payments?"}
+  - {id: p08, style: paraphrase, file: IPS_HH000012_2026.pdf, page: 2, anchor: "tobacco",
+     question: "Which household refuses to invest in cigarette makers?"}
+  - {id: p09, style: paraphrase, file: Suitability_KYC_Policy_2026.pdf, page: 2, anchor: "trusted contact",
+     question: "What protections exist for elderly clients who might be taken advantage of?"}
+  - {id: p10, style: paraphrase, file: IPS_HH000027_2026.pdf, page: 2, anchor: "withholding",
+     question: "Where should American dividend stocks be held to avoid paying extra tax?"}

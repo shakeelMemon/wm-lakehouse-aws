@@ -8,3 +8,8 @@ bi_gateway_principal_arn  = "arn:aws:iam::<ACCOUNT_ID>:user/wm-deployer"
 enable_table_level_grants = true
 advisor_row_filters       = {}
 create_mwaa               = false
+
+# AI layer (Snowflake Cortex RAG) - see docs/cortex_rag_deploy.md
+enable_snowflake_rag   = false
+snowflake_iam_user_arn = "" # from DESC INTEGRATION WM_S3_DOCS
+snowflake_external_id  = "" # from DESC INTEGRATION WM_S3_DOCS

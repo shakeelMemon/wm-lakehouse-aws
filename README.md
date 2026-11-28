@@ -5,6 +5,8 @@ An end-to-end AWS project for a Wealth Management reporting and analytics team:
 measurement → self-serve analytics**. It is built with **S3, AWS Glue (PySpark), Apache
 Iceberg on the Glue Data Catalog, Amazon Athena, Lake Formation, Apache Airflow (MWAA),
 SageMaker Unified Studio and Power BI**, and deployed with **Terraform** and GitHub Actions.
+An **AI layer** adds retrieval-augmented generation over wealth-management documents with
+**Snowflake Cortex** (documents in S3, Cortex Search, cited answers, measured retrieval accuracy).
 
 It runs on realistic synthetic data for a Canadian wealth division: 17 upstream feeds,
 registered plans (RRSP, TFSA, RESP, RRIF, FHSA), advisor → branch → region hierarchies,
@@ -29,6 +31,7 @@ flowchart LR
   SEM --> SMUS[SageMaker Unified Studio<br/>notebooks + query editor]
   AF[Airflow / MWAA<br/>06:30 ET weekdays] -.orchestrates.-> B & S & G & SEM & OPS & PBI
   LF[Lake Formation<br/>LF-tags · row filters · PII] -.governs.-> S & G & SEM
+  DOCS[S3 raw<br/>documents/ PDFs] -->|storage integration| CX[Snowflake Cortex<br/>parse · chunk · Cortex Search<br/>cited answers]
 ```
 
 ## What's inside
@@ -45,6 +48,7 @@ flowchart LR
 | **Operations** | Airflow (MWAA), EventBridge, SNS, CloudWatch | Daily DAG with a Monday branch. Health checks block the Power BI refresh on critical failures. Alerts on any Glue failure |
 | **Governance** | Lake Formation, KMS, IAM | LF-tags by layer and classification, PII columns excluded, row filters per advisor, TLS-only buckets |
 | **Delivery** | Terraform, GitHub Actions (OIDC) | dev/test/prod. Tests run the real silver logic and gold SQL locally against ground truth |
+| **AI / RAG** | S3, Snowflake Cortex (PARSE_DOCUMENT, Cortex Search, COMPLETE), IAM | Documents with household and document-type metadata, page-level chunks, hybrid search with filters, answers only from sources with citations, incremental nightly refresh, 20-question retrieval evaluation against a keyword baseline. See [`ai_rag/README.md`](ai_rag/README.md) |
 
 ## Repository layout
 
@@ -62,12 +66,25 @@ powerbi/                  model spec, DAX measures, RLS roles
 sagemaker/                Unified Studio setup + impact explorer notebook
 infra/terraform/          S3, KMS, Glue, IAM, Athena, Lake Formation, SNS/EventBridge, MWAA
 tests/                    unit + local end-to-end tests (no AWS needed)
-docs/                     architecture, traceability, runbook, metrics, Databricks→AWS mapping
+ai_rag/                   Snowflake Cortex RAG: documents, SQL, ask / evaluation scripts
+docs/                     architecture, traceability, runbook, metrics, Databricks→AWS mapping, Cortex RAG deploy
 ```
 
 ## Power BI report
 
 **[View the report (PDF, 3 pages)](powerbi/WM_Performance_Report.pdf)**: Executive Overview with the AUM bridge, Advisor Scorecard, and Platform Health. Details in [`powerbi/README.md`](powerbi/README.md).
+
+## AI layer: Snowflake Cortex RAG
+
+Wealth-management documents (investment policy statements, market commentary, fund facts,
+KYC and fee policies) land in S3 next to the data feeds. Snowflake reads them through a storage
+integration, parses and chunks them with Cortex, and serves them through a **Cortex Search**
+service (hybrid vector + keyword) that can be filtered by household or document type. Answers come
+from Cortex `COMPLETE`, use only the retrieved passages and cite file and page.
+
+Retrieval is measured on 20 labelled questions (half paraphrased) against a keyword-only baseline
+(hit@3 0.90; paraphrased 0.80). Details: [`ai_rag/README.md`](ai_rag/README.md). Deployment:
+[`docs/cortex_rag_deploy.md`](docs/cortex_rag_deploy.md).
 
 ## Quick start
 
