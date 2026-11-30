@@ -1,4 +1,4 @@
-"""Snowflake Cortex RAG client: retrieve with Cortex Search, answer with Cortex COMPLETE.
+"""Snowflake Cortex RAG client: retrieve with Cortex Search, answer with AI_COMPLETE.
 
 Connection settings come from environment variables (nothing secret is stored in the repo):
 
@@ -7,7 +7,7 @@ Connection settings come from environment variables (nothing secret is stored in
     SNOWFLAKE_PRIVATE_KEY_FILE  path to the key made by make_keypair.py (key-pair auth, recommended)
     SNOWFLAKE_ROLE              default WM_RAG_APP
     SNOWFLAKE_WAREHOUSE         default WM_RAG_WH
-    WM_RAG_MODEL                default mistral-large2
+    WM_RAG_MODEL                default llama3.3-70b
 
 The prompt rules live in pure functions (build_prompt, format_sources) so they are unit-tested
 without a Snowflake connection.
@@ -73,7 +73,7 @@ def build_prompt(question: str, results: list[dict]) -> str:
 class CortexRAG:
     def __init__(self, conn=None):
         self.conn = conn or connect()
-        self.model = os.environ.get("WM_RAG_MODEL", "mistral-large2")
+        self.model = os.environ.get("WM_RAG_MODEL", "llama3.3-70b")
 
     def search(self, query: str, k: int = 5, household_id: str | None = None,
                doc_type: str | None = None) -> list[dict]:
@@ -93,8 +93,10 @@ class CortexRAG:
             return Answer(question, NOT_FOUND, [])
         cur = self.conn.cursor()
         try:
-            cur.execute("SELECT SNOWFLAKE.CORTEX.COMPLETE(%s, %s)", (self.model, build_prompt(question, results)))
-            text = cur.fetchone()[0].strip()
+            cur.execute("SELECT AI_COMPLETE(%s, %s)", (self.model, build_prompt(question, results)))
+            text = str(cur.fetchone()[0]).strip()
+            if text.startswith('"'):  # AI_COMPLETE can return a JSON-quoted string
+                text = json.loads(text)
         finally:
             cur.close()
         return Answer(question, text, results)

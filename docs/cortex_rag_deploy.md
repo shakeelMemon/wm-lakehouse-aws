@@ -112,7 +112,7 @@ Copy the Cortex numbers into the Results table in `ai_rag/README.md`.
 | Symptom | Fix |
 |---|---|
 | `Access Denied` listing the stage | Step 3.4 not applied yet, or the external ID was copied wrong. Re-run `DESC INTEGRATION` and compare |
-| `PARSE_DOCUMENT` fails on the S3 stage | Copy the files to an internal stage and parse from there: `CREATE STAGE DOCS_INTERNAL ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE') DIRECTORY = (ENABLE = TRUE); COPY FILES INTO @DOCS_INTERNAL FROM @DOCS_STAGE;` then replace `DOCS_STAGE` with `DOCS_INTERNAL` in `03_tables_and_refresh.sql` |
-| `Unknown model` from `COMPLETE` | Set `$env:WM_RAG_MODEL = "llama3.1-70b"`, or enable cross-region inference in `01_setup.sql` |
+| `AI_PARSE_DOCUMENT` fails on the S3 stage | Copy the files to an internal stage and parse from there: `CREATE STAGE DOCS_INTERNAL ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE') DIRECTORY = (ENABLE = TRUE); COPY FILES INTO @DOCS_INTERNAL FROM @DOCS_STAGE;` then replace `DOCS_STAGE` with `DOCS_INTERNAL` in `03_tables_and_refresh.sql` |
+| `Unknown model` from `AI_COMPLETE` | Set `$env:WM_RAG_MODEL = "claude-3-5-sonnet"` (or another model listed for your region), or enable cross-region inference in `01_setup.sql` |
 | Embedding model not available | Remove the `EMBEDDING_MODEL` line in `04_search_service.sql` to use the default |
 | Search returns nothing right after creation | Wait for `SHOW CORTEX SEARCH SERVICES` to show `indexing_state = ACTIVE` |

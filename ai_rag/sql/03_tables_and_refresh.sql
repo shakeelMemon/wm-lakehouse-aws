@@ -1,5 +1,5 @@
 -- 03_tables_and_refresh.sql  - tables plus an incremental refresh procedure
--- Flow: S3 PDFs -> PARSE_DOCUMENT (page by page) -> SPLIT_TEXT_RECURSIVE_CHARACTER -> DOC_CHUNKS
+-- Flow: S3 PDFs -> AI_PARSE_DOCUMENT (page by page) -> SPLIT_TEXT_RECURSIVE_CHARACTER -> DOC_CHUNKS
 -- Only new or changed files (by MD5) are parsed again, so the job can run every night.
 
 USE ROLE WM_RAG_ADMIN;
@@ -107,8 +107,8 @@ BEGIN
            p.value:content::STRING,
            c.md5
     FROM CHANGED_FILES c,
-         LATERAL FLATTEN(INPUT => SNOWFLAKE.CORTEX.PARSE_DOCUMENT(
-             '@WM_AI.RAG.DOCS_STAGE', c.file_name, {'mode': 'LAYOUT', 'page_split': TRUE}):pages) p;
+         LATERAL FLATTEN(INPUT => AI_PARSE_DOCUMENT(
+             TO_FILE('@WM_AI.RAG.DOCS_STAGE', c.file_name), {'mode': 'LAYOUT', 'page_split': TRUE}):pages) p;
 
   SELECT COUNT(*) INTO :pages FROM DOC_PAGES WHERE file_name IN (SELECT file_name FROM CHANGED_FILES);
 

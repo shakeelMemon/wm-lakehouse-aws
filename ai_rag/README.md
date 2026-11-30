@@ -9,10 +9,10 @@ answers questions with citations.
 flowchart LR
   GEN[make_documents.py<br/>IPS · commentary · fund facts<br/>policies · manifest.csv] -->|Terraform| S3[(S3 raw<br/>documents/)]
   S3 -->|storage integration<br/>IAM role + external ID| STG[Snowflake stage<br/>directory table]
-  STG -->|PARSE_DOCUMENT<br/>LAYOUT, per page| PG[DOC_PAGES]
+  STG -->|AI_PARSE_DOCUMENT<br/>LAYOUT, per page| PG[DOC_PAGES]
   PG -->|SPLIT_TEXT_RECURSIVE_CHARACTER<br/>+ manifest metadata| CH[DOC_CHUNKS]
   CH --> CS[Cortex Search service<br/>hybrid vector + keyword<br/>filters: household, doc type]
-  CS -->|top-k passages| LLM[Cortex COMPLETE<br/>answer only from sources<br/>with citations]
+  CS -->|top-k passages| LLM[AI_COMPLETE<br/>answer only from sources<br/>with citations]
   Q[ask.py / app] --> CS
   EV[eval_cortex.py<br/>20 labelled questions] --> CS
   T[Task: nightly refresh<br/>new or changed files only] -.-> PG
@@ -29,7 +29,7 @@ flowchart LR
 | `sql/04_search_service.sql` | Cortex Search service `WM_DOCS_SEARCH` (embedding model `snowflake-arctic-embed-l-v2.0`) with smoke tests |
 | `sql/05_schedule_and_monitor.sql` | Nightly task (created suspended) and monitoring queries |
 | `sql/99_teardown.sql` | Removes everything in Snowflake |
-| `rag_client.py`, `ask.py` | Retrieve with Cortex Search, answer with Cortex `COMPLETE`, print citations. Optional filters by household or document type |
+| `rag_client.py`, `ask.py` | Retrieve with Cortex Search, answer with `AI_COMPLETE`, print citations. Optional filters by household or document type |
 | `eval_questions.yml`, `retrieval_eval.py` | 20 labelled questions (10 use the documents' own words, 10 are paraphrased), each with the correct file and page. Metrics: hit@1, hit@3, MRR |
 | `local_baseline.py` | Keyword-only (BM25) search over the same PDFs, no cloud needed. The "before" number |
 | `eval_cortex.py` | Scores Cortex Search on the same questions and prints the comparison |
